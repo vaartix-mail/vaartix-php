@@ -1,6 +1,6 @@
 # Vaartix PHP SDK
 
-[![Packagist](https://img.shields.io/packagist/v/vaartix/vaartix-php)](https://packagist.org/packages/vaartix/vaartix-php) [![CI](https://github.com/vaartix-mail/vaartix-php/actions/workflows/ci.yml/badge.svg)](https://github.com/vaartix-mail/vaartix-php/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Packagist](https://img.shields.io/packagist/v/vaartix/vaartix-php)](https://packagist.org/packages/vaartix/vaartix-php) [![CI](https://github.com/vaartix-mail/vaartix-php/actions/workflows/ci.yml/badge.svg)](https://github.com/vaartix-mail/vaartix-php/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-MIT-blue)](https://github.com/vaartix-mail/vaartix-php/blob/main/LICENSE)
 
 Official PHP SDK for [Vaartix](https://vaartix.com), the email API for Indian developers.
 
