@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `emails->list()` filters: `tag` (`'name'` or `'name:value'`), `domain_id` (sent as `domainId`), and
+  `since` (inclusive) and `until` (exclusive) as `'YYYY-MM-DD'`, an ISO 8601 time with a zone, or a
+  `DateTimeInterface` (sent in UTC with `Z`). They combine with each other, the existing filters and
+  `before` paging.
+
 ## 0.4.2
 
 - **Safer request headers.** The idempotency key passed to `emails->send()` must now be 1 to 256 printable ASCII characters; anything else throws a `validation_error` before a request is made. The cURL transport also refuses any header containing a line break or NUL byte, so an untrusted value can never add extra headers to a request.

@@ -48,6 +48,12 @@ $vaartix->batch->send([$email1, $email2]);
 $vaartix->emails->get('em_...');
 $vaartix->emails->list(['status' => 'bounced', 'days' => 7]);
 
+// Filter by tag ('name' or 'name:value'), sending domain and date range ('since' inclusive,
+// 'until' exclusive; 'YYYY-MM-DD', an ISO 8601 time with a zone, or a DateTimeInterface).
+// Page with 'before' => <last email ID>, passing the same filters again.
+$page = $vaartix->emails->list(['tag' => 'plan:pro', 'since' => '2026-11-01']);
+$older = $vaartix->emails->list(['tag' => 'plan:pro', 'since' => '2026-11-01', 'before' => end($page['data'])['id']]);
+
 // Try it without a domain: test addresses simulate delivery, bounces and complaints.
 $vaartix->emails->send([
     'from' => 'onboarding@test.vaartix.com',

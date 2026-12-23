@@ -113,6 +113,67 @@ final class ClientTest extends TestCase
         self::assertSame('https://api.vaartix.com/emails?limit=5&status=bounced&apiKeyId=key_1', $t->calls[0]['url']);
     }
 
+    public function testListSendsNewFiltersWithApiNamesAndEncoding(): void
+    {
+        $t = new FakeTransport(200, ['data' => [], 'hasMore' => false]);
+        $this->client($t)->emails->list([
+            'tag' => 'plan:pro annual',
+            'domain_id' => 'dom_1',
+            'since' => '2026-11-01',
+            'until' => '2026-11-02T09:00:00+05:30',
+        ]);
+        self::assertSame(
+            'https://api.vaartix.com/emails?tag=plan%3Apro%20annual&domainId=dom_1&since=2026-11-01'
+            . '&until=2026-11-02T09%3A00%3A00%2B05%3A30',
+            $t->calls[0]['url'],
+        );
+    }
+
+    public function testListFiltersCombineWithPagingAndExistingFilters(): void
+    {
+        $t = new FakeTransport(200, ['data' => [], 'hasMore' => false]);
+        $this->client($t)->emails->list([
+            'limit' => 10,
+            'before' => 'em_9',
+            'status' => 'delivered',
+            'search' => 'priya',
+            'days' => 7,
+            'api_key_id' => 'key_1',
+            'tag' => 'welcome',
+            'domain_id' => 'dom_1',
+        ]);
+        self::assertSame(
+            'https://api.vaartix.com/emails?limit=10&before=em_9&status=delivered&search=priya&days=7'
+            . '&apiKeyId=key_1&tag=welcome&domainId=dom_1',
+            $t->calls[0]['url'],
+        );
+    }
+
+    public function testListSendsDateTimesInUtc(): void
+    {
+        $t = new FakeTransport(200, ['data' => [], 'hasMore' => false]);
+        $this->client($t)->emails->list([
+            'since' => new \DateTimeImmutable('2026-11-01T12:00:00', new \DateTimeZone('UTC')),
+            'until' => new \DateTime('2026-11-02T09:00:00.250', new \DateTimeZone('Asia/Kolkata')),
+        ]);
+        self::assertSame(
+            'https://api.vaartix.com/emails?since=2026-11-01T12%3A00%3A00Z&until=2026-11-02T03%3A30%3A00.250Z',
+            $t->calls[0]['url'],
+        );
+    }
+
+    public function testListValidationErrorsKeepTheApiType(): void
+    {
+        $t = new FakeTransport(400, ['error' => ['type' => 'validation_error', 'message' => 'Bad since.']]);
+        try {
+            $this->client($t)->emails->list(['since' => '2026-11-01T09:00']);
+            self::fail('Expected an exception');
+        } catch (VaartixException $e) {
+            self::assertSame('validation_error', $e->type);
+            self::assertSame(400, $e->statusCode);
+        }
+    }
+
     public function testIdsAreEscapedInPaths(): void
     {
         $t = new FakeTransport(200, ['id' => 'em_1', 'status' => 'canceled']);

@@ -31,6 +31,16 @@ final class Params
         return $out;
     }
 
+    /** `since`/`until`: strings are sent as given, dates in UTC with `Z`. */
+    public static function time(string|\DateTimeInterface|null $value): ?string
+    {
+        if (!$value instanceof \DateTimeInterface) {
+            return $value;
+        }
+        $utc = \DateTimeImmutable::createFromInterface($value)->setTimezone(new \DateTimeZone('UTC'));
+        return $utc->format((int) $utc->format('u') === 0 ? 'Y-m-d\\TH:i:s\\Z' : 'Y-m-d\\TH:i:s.v\\Z');
+    }
+
     public static function id(string $id): string
     {
         return rawurlencode($id);
