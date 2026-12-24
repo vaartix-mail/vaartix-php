@@ -46,7 +46,16 @@ final class Emails
     /**
      * Recent emails, newest first: `['data' => [...], 'hasMore' => bool]`. Needs a full-access key.
      *
-     * @param array{limit?: int, before?: string, status?: string, search?: string, days?: int, api_key_id?: string} $options
+     * Page with `'before' => <last email ID>`, passing the same filters again. Filters combine:
+     *
+     * - `tag`: `'name'` matches any email with a tag of that name, `'name:value'` an exact name and
+     *   value (only the first colon splits).
+     * - `domain_id`: emails sent from one of your sending domains (sent as `domainId`).
+     * - `since` (inclusive) and `until` (exclusive): `'YYYY-MM-DD'` (midnight UTC), an ISO 8601 time
+     *   with `Z` or an offset such as `'2026-11-01T09:00:00+05:30'`, or a `DateTimeInterface`
+     *   (sent in UTC with `Z`).
+     *
+     * @param array{limit?: int, before?: string, status?: string, search?: string, days?: int, api_key_id?: string, tag?: string, domain_id?: string, since?: string|\DateTimeInterface, until?: string|\DateTimeInterface} $options
      * @return array{data: list<array<string, mixed>>, hasMore: bool}
      * @throws VaartixException
      */
@@ -60,6 +69,10 @@ final class Emails
             'search' => $options['search'] ?? null,
             'days' => $options['days'] ?? null,
             'apiKeyId' => $options['api_key_id'] ?? null,
+            'tag' => $options['tag'] ?? null,
+            'domainId' => $options['domain_id'] ?? null,
+            'since' => Params::time($options['since'] ?? null),
+            'until' => Params::time($options['until'] ?? null),
         ]);
     }
 
